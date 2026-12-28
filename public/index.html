@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="MISS BUSINESS LINK HARDWARE, Mbale Lorry Park. Shop hardware and building materials in Mbale, Uganda.">
+<title>MISS BUSINESS LINK | Premium Hardware Store</title>
+<style>
+:root {
+  --gold:#e5bd62;
+  --gold2:#f7df9a;
+  --black:#090909;
+  --panel:#151515;
+  --muted:#aaa;
+  --line:#302719;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--black);color:#f5f1e8;
+  font-family:Arial,Helvetica,sans-serif
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.topbar{
+  background:#17130b;color:var(--gold2);text-align:center;
+  padding:9px 12px;font-size:12px;letter-spacing:1px
+}
+header{
+  position:sticky;top:0;z-index:10;background:#0b0b0bf2;
+  border-bottom:1px solid var(--line);backdrop-filter:blur(12px)
+}
+.nav{
+  max-width:1200px;margin:auto;padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:15px
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:45px;height:45px;border:1px solid var(--gold);
+  border-radius:12px;display:grid;place-items:center;
+  color:var(--gold2);font-weight:900;letter-spacing:2px;
+  box-shadow:0 0 18px #b88a3030
+}
+.brand strong{display:block;font-size:14px;letter-spacing:1.2px}
+.brand small{display:block;color:var(--gold);font-size:10px;margin-top:5px;letter-spacing:2px}
+.navlinks{display:flex;gap:22px;font-size:13px;color:#ddd}
+.navlinks a:hover{color:var(--gold)}
+.cart-btn,.gold-btn{
+  border:0;border-radius:9px;padding:12px 16px;
+  color:#171107;font-weight:800;
+  background:linear-gradient(110deg,#b98a35,#f5d98d)
+}
+.cart-btn{white-space:nowrap}
+.hero{
+  min-height:440px;display:flex;align-items:center;
+  background:
+    radial-gradient(ellipse at 80% 35%,#78551e38,transparent 40%),
+    linear-gradient(110deg,#0b0b0b,#19140b 70%,#090909);
+  border-bottom:1px solid var(--line)
+}
+.hero-inner{max-width:1200px;width:100%;margin:auto;padding:75px 24px}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:3px;font-weight:bold}
+.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.04;max-width:720px;margin:18px 0}
+.hero h1 span{color:var(--gold2)}
+.hero p{color:#c5c0b5;line-height:1.8;max-width:570px;font-size:15px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.outline-btn{
+  padding:12px 17px;border:1px solid #9e792f;border-radius:9px;
+  color:var(--gold2);font-weight:bold
+}
+.features{
+  max-width:1200px;margin:-1px auto 0;padding:20px 24px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px
+}
+.feature{
+  background:#111;border:1px solid var(--line);border-radius:12px;
+  padding:17px;color:#ddd;font-size:13px
+}
+.feature b{display:block;color:var(--gold);margin-bottom:6px}
+main{max-width:1200px;margin:auto;padding:35px 20px 65px}
+.section-head{
+  display:flex;justify-content:space-between;align-items:end;
+  gap:15px;flex-wrap:wrap;margin-bottom:22px
+}
+.section-head h2{font-size:27px;margin:7px 0}
+.section-head p{color:var(--muted);font-size:13px;margin:0}
+.search-row{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
+.search{
+  flex:1;min-width:200px;background:#141414;border:1px solid #393126;
+  border-radius:10px;padding:14px;color:white;outline:none
+}
+.search:focus{border-color:var(--gold)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 24px}
+.filter{
+  background:#171717;color:#ccc;border:1px solid #38312a;
+  border-radius:30px;padding:9px 14px;font-size:12px
+}
+.filter.active{background:#4b3818;color:#ffe4a0;border-color:var(--gold)}
+.products{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px
+}
+.product{
+  background:linear-gradient(145deg,#191919,#101010);
+  border:1px solid #30291f;border-radius:14px;overflow:hidden;
+  transition:.2s;min-width:0
+}
+.product:hover{transform:translateY(-3px);border-color:#94702e}
+.product-img{
+  height:175px;background:#202020;display:grid;place-items:center;
+  overflow:hidden;color:#80652f;font-size:38px
+}
+.product-img img{width:100%;height:100%;object-fit:cover}
+.product-info{padding:14px}
+.product-info h3{font-size:14px;margin:0 0 8px;line-height:1.4}
+.product-info p{font-size:12px;color:#aaa;line-height:1.5;min-height:34px;margin:0 0 12px}
+.price{font-size:17px;font-weight:900;color:var(--gold2);margin-bottom:13px}
+.add-btn{
+  width:100%;padding:11px;border-radius:8px;border:1px solid #97732f;
+  background:#332713;color:#f8dda0;font-weight:bold;font-size:12px
+}
+.add-btn:hover{background:#59421c}
+.state{padding:45px 15px;text-align:center;color:#aaa;grid-column:1/-1}
+.state.error{color:#ff9c85}
+.cart-panel{
+  position:fixed;z-index:30;right:0;top:0;height:100dvh;width:min(420px,100%);
+  background:#111;border-left:1px solid var(--line);padding:22px;
+  transform:translateX(105%);transition:.25s;overflow:auto
+}
+.cart-panel.open{transform:translateX(0)}
+.overlay{
+  display:none;position:fixed;inset:0;background:#000a;z-index:25
+}
+.overlay.show{display:block}
+.cart-head{display:flex;justify-content:space-between;align-items:center}
+.close-btn{background:#28231a;border:1px solid #514126;color:var(--gold);padding:9px 12px;border-radius:8px}
+.cart-item{padding:14px 0;border-bottom:1px solid #30291f}
+.cart-item strong{font-size:13px}
+.cart-item small{display:block;color:#aaa;margin-top:6px}
+.qty{display:flex;align-items:center;gap:12px;margin-top:10px}
+.qty button{background:#302614;color:#f8dda0;border:1px solid #775b29;border-radius:6px;padding:5px 10px}
+.cart-total{display:flex;justify-content:space-between;margin:20px 0;font-size:18px}
+.checkout{border-top:1px solid var(--line);padding-top:15px}
+.checkout h3{color:var(--gold)}
+.checkout input,.checkout textarea{
+  display:block;width:100%;margin:10px 0;padding:13px;
+  border:1px solid #403629;border-radius:8px;background:#1b1b1b;color:white
+}
+.checkout textarea{min-height:70px;resize:vertical}
+.checkout .gold-btn{width:100%}
+.notice{font-size:11px;color:#aaa;line-height:1.6}
+footer{border-top:1px solid var(--line);background:#101010;padding:35px 20px;text-align:center}
+footer strong{color:var(--gold2);letter-spacing:2px}
+footer p{font-size:12px;color:#999;line-height:1.8}
+.whatsapp-float{
+  position:fixed;right:17px;bottom:18px;z-index:15;
+  background:#16a65a;color:white;padding:14px 17px;
+  border-radius:30px;font-weight:bold;font-size:13px;
+  box-shadow:0 5px 22px #0009
+}
+@media(max-width:900px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+  .navlinks{display:none}
+  .nav{padding:11px 13px}
+  .brand strong{font-size:11px}
+  .brand small{font-size:9px}
+  .logo{width:40px;height:40px}
+  .hero-inner{padding:65px 20px}
+  .features{grid-template-columns:1fr;padding:15px 20px}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-img{height:135px}
+  .product-info{padding:11px}
+  .product-info h3{font-size:12px}
+  .price{font-size:14px}
+  main{padding:28px 13px 55px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">QUALITY HARDWARE • BUILDING MATERIALS • MBALE, UGANDA</div>
+
+<header>
+  <nav class="nav">
+    <a class="brand" href="#">
+      <div class="logo">MBL</div>
+      <div><strong>MISS BUSINESS LINK</strong><small>HARDWARE & BUILDING MATERIALS</small></div>
+    </a>
+    <div class="navlinks">
+      <a href="#">Home</a><a href="#shop">Shop</a><a href="#contact">Contact</a>
+    </div>
+    <button type="button" class="cart-btn" id="openCartBtn">CART (<span id="cartCount">0</span>)</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">YOUR TRUSTED HARDWARE STORE</div>
+    <h1>BUILD BETTER.<br><span>BUILD WITH CONFIDENCE.</span></h1>
+    <p>Discover hardware, plumbing supplies and building materials at MISS BUSINESS LINK HARDWARE. Browse our catalogue and order conveniently.</p>
+    <div class="hero-actions">
+      <a class="gold-btn" href="#shop">EXPLORE PRODUCTS</a>
+      <a class="outline-btn" href="#contact">CONTACT OUR SHOP</a>
+    </div>
+  </div>
+</section>
+
+<div class="features">
+  <div class="feature"><b>01 / PRODUCT CATALOGUE</b>Browse available shop products.</div>
+  <div class="feature"><b>02 / CLEAR UGX PRICES</b>See listed selling prices before ordering.</div>
+  <div class="feature"><b>03 / EASY ORDERING</b>Submit your cart online or contact us.</div>
+</div>
+
+<main id="shop">
+  <div class="section-head">
+    <div><div class="eyebrow">OUR CATALOGUE</div><h2>Shop Products</h2><p>Prices are displayed in Uganda Shillings (UGX).</p></div>
+    <div id="productCount" class="notice">Loading catalogue...</div>
+  </div>
+  <div class="search-row">
+    <input class="search" id="search" type="search" placeholder="Search products..." aria-label="Search products">
+  </div>
+  <div class="filters" id="filters">
+    <button class="filter active" data-category="All">All products</button>
+  </div>
+  <div class="products" id="products">
+    <div class="state">Loading products from the shop catalogue...</div>
+  </div>
+</main>
+
+<section id="contact" style="background:#12100c;border-top:1px solid #302719;padding:35px 20px;text-align:center">
+  <div class="eyebrow">VISIT OR CONTACT US</div>
+  <h2 style="color:#f4d88f">MISS BUSINESS LINK HARDWARE</h2>
+  <p style="color:#bbb;line-height:1.8">Mbale Lorry Park, Mbale, Uganda</p>
+  <a class="gold-btn" href="https://wa.me/256772642116" target="_blank" rel="noopener">CHAT WITH US ON WHATSAPP</a>
+</section>
+
+<footer>
+  <strong>MISS BUSINESS LINK</strong>
+  <p>HARDWARE • BUILDING MATERIALS<br>Mbale Lorry Park, Mbale, Uganda</p>
+  <p>© <span id="year"></span> MISS BUSINESS LINK. All rights reserved.</p>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart-panel" id="cartPanel" aria-label="Shopping cart">
+  <div class="cart-head"><h2 style="color:#f3d78e">Your Cart</h2><button type="button" class="close-btn" id="closeCartBtn">CLOSE ✕</button></div>
+  <div id="cartItems"></div>
+  <div class="cart-total"><strong>Total</strong><strong id="cartTotal">UGX 0</strong></div>
+  <div class="checkout">
+    <h3>Place Your Order</h3>
+    <form id="orderForm">
+      <input name="customer_name" placeholder="Your full name" required minlength="2" maxlength="100">
+      <input name="phone" placeholder="Phone number" required>
+      <input name="location" placeholder="Delivery location (optional)" maxlength="200">
+      <button class="gold-btn" type="submit">SUBMIT ORDER</button>
+    </form>
+    <p class="notice">Your order will be sent to the shop for confirmation. Submitting an order does not mean payment has been made.</p>
+    <p id="orderMessage" class="notice" role="status"></p>
+  </div>
+</aside>
+
+<a class="whatsapp-float" href="https://wa.me/256772642116" target="_blank" rel="noopener">WhatsApp</a>
+
+<script>
+const money = value => "UGX " + Number(value).toLocaleString("en-US");
+let products = [];
+let cart = [];
+let selectedCategory = "All";
+
+function categoryOf(name) {
+  const n = name.toLowerCase();
+  if (/pipe|ppr|pvc|elbow|bend|connector|valve|tap|plumb/.test(n)) return "Plumbing";
+  if (/wire|cable|socket|switch|bulb|lamp|elect|breaker/.test(n)) return "Electrical";
+  if (/cement|iron|steel|nail|roof|sheet|brick|sand|stone|paint/.test(n)) return "Building";
+  if (/brush|mop|soap|clean|hook/.test(n)) return "Household";
+  return "Other";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function renderFilters() {
+  const categories = ["All", ...new Set(products.map(p => categoryOf(p.name)))];
+  document.getElementById("filters").innerHTML = categories.map(c =>
+    `<button class="filter ${selectedCategory===c?"active":""}" data-category="${escapeHTML(c)}">${c==="All"?"All products":escapeHTML(c)}</button>`
+  ).join("");
+}
+
+function renderProducts() {
+  const query = document.getElementById("search").value.trim().toLowerCase();
+  const filtered = products.filter(p => {
+    const matchesText = `${p.name} ${p.description || ""}`.toLowerCase().includes(query);
+    return matchesText && (selectedCategory==="All" || categoryOf(p.name)===selectedCategory);
+  });
+
+  document.getElementById("productCount").textContent =
+    `${filtered.length} product${filtered.length===1?"":"s"} shown`;
+
+  const root = document.getElementById("products");
+  if (!filtered.length) {
+    root.innerHTML = '<div class="state">No products match your search.</div>';
+    return;
+  }
+
+  root.innerHTML = filtered.map(p => {
+    const image = p.image_url
+      ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`
+      : "MBL";
+    return `<article class="product">
+      <div class="product-img">${image}</div>
+      <div class="product-info">
+        <h3>${escapeHTML(p.name)}</h3>
+        <p>${escapeHTML(p.description || "Quality hardware and building materials.")}</p>
+        <div class="price">${money(p.price_ugx)}</div>
+        <button type="button" class="add-btn" data-product-id="${p.id}">ADD TO CART +</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+async function loadProducts() {
+  const root = document.getElementById("products");
+  try {
+    const response = await fetch("/.netlify/functions/public-products", {
+      headers: {"Accept":"application/json"},
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Catalogue is temporarily unavailable.");
+    const data = await response.json();
+    if (!Array.isArray(data.products)) throw new Error("Invalid catalogue response.");
+    products = data.products.map(p => {
+      if (!p || typeof p !== "object") return null;
+
+      const id = typeof p.id === "string" && /^\d+$/.test(p.id)
+        ? Number(p.id) : p.id;
+      const price = typeof p.price_ugx === "string" && /^\d+$/.test(p.price_ugx)
+        ? Number(p.price_ugx) : p.price_ugx;
+
+      return { ...p, id, price_ugx: price };
+    }).filter(p => {
+      if (!p) return false;
+      if (!Number.isSafeInteger(p.id) || p.id <= 0) return false;
+      if (typeof p.name !== "string" || !p.name.trim() || p.name.length > 200) return false;
+      if (p.description != null &&
+          (typeof p.description !== "string" || p.description.length > 1000)) return false;
+      if (!Number.isSafeInteger(p.price_ugx) || p.price_ugx < 0) return false;
+      if (p.image_url != null && p.image_url !== "") {
+        if (typeof p.image_url !== "string" || !/^https:\/\//i.test(p.image_url)) return false;
+        try {
+          if (new URL(p.image_url).protocol !== "https:") return false;
+        } catch {
+          return false;
+        }
+      }
+      return true;
+    });
+    renderFilters();
+    renderProducts();
+  } catch (error) {
+    root.innerHTML = `<div class="state error">${escapeHTML(error.message)} Please try again later.</div>`;
+    document.getElementById("productCount").textContent = "Catalogue unavailable";
+  }
+}
+
+function addToCart(id) {
+  const product = products.find(p => Number(p.id)===id);
+  if (!product) return;
+  const existing = cart.find(item => item.id===id);
+  if (existing) existing.quantity++;
+  else cart.push({id, name:product.name, price:Number(product.price_ugx), quantity:1});
+  renderCart();
+  openCart();
+}
+
+function changeQty(id, amount) {
+  const item = cart.find(x => x.id===id);
+  if (!item) return;
+  item.quantity += amount;
+  if (item.quantity < 1) cart = cart.filter(x => x.id!==id);
+  renderCart();
+}
+
+document.getElementById("products").addEventListener("click", e => {
+  const button = e.target.closest("button[data-product-id]");
+  if (!button) return;
+  const id = Number(button.dataset.productId);
+  if (Number.isSafeInteger(id) && id > 0) addToCart(id);
+});
+
+document.getElementById("cartItems").addEventListener("click", e => {
+  const button = e.target.closest("button[data-cart-id][data-amount]");
+  if (!button) return;
+  const id = Number(button.dataset.cartId);
+  const amount = Number(button.dataset.amount);
+  if (Number.isSafeInteger(id) && id > 0 && (amount === 1 || amount === -1)) {
+    changeQty(id, amount);
+  }
+});
+
+function renderCart() {
+  const count = cart.reduce((sum,item)=>sum+item.quantity,0);
+  const total = cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+  document.getElementById("cartCount").textContent = count;
+  document.getElementById("cartTotal").textContent = money(total);
+  document.getElementById("cartItems").innerHTML = cart.length ? cart.map(item => `
+    <div class="cart-item">
+      <strong>${escapeHTML(item.name)}</strong>
+      <small>${money(item.price)} each • ${money(item.price*item.quantity)}</small>
+      <div class="qty">
+        <button type="button" data-cart-id="${item.id}" data-amount="-1">−</button>
+        <span>${item.quantity}</span>
+        <button type="button" data-cart-id="${item.id}" data-amount="1">+</button>
+      </div>
+    </div>`).join("") : '<p class="notice">Your cart is empty. Add products to get started.</p>';
+}
+
+document.getElementById("openCartBtn").addEventListener("click", openCart);
+document.getElementById("closeCartBtn").addEventListener("click", closeCart);
+document.getElementById("overlay").addEventListener("click", closeCart);
+
+document.getElementById("products").addEventListener("error", e => {
+  if (e.target instanceof HTMLImageElement) {
+    e.target.parentElement.textContent = "MBL";
+  }
+}, true);
+
+function openCart() {
+  document.getElementById("cartPanel").classList.add("open");
+  document.getElementById("overlay").classList.add("show");
+}
+function closeCart() {
+  document.getElementById("cartPanel").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+document.getElementById("filters").addEventListener("click", e => {
+  const button = e.target.closest("button[data-category]");
+  if (!button) return;
+  selectedCategory = button.dataset.category;
+  renderFilters();
+  renderProducts();
+});
+document.getElementById("search").addEventListener("input", renderProducts);
+
+document.getElementById("orderForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const message = document.getElementById("orderMessage");
+  const button = e.currentTarget.querySelector("button");
+  if (!cart.length) {
+    message.textContent = "Please add products to your cart first.";
+    return;
+  }
+  const form = e.currentTarget;
+  const payload = {
+    customer_name: form.customer_name.value.trim(),
+    phone: form.phone.value.trim(),
+    location: form.location.value.trim(),
+    items: cart.map(item => ({product_id:item.id, quantity:item.quantity}))
+  };
+  button.disabled = true;
+  button.textContent = "SUBMITTING...";
+  message.textContent = "";
+  try {
+    const response = await fetch("/.netlify/functions/public-order", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Order could not be submitted.");
+    message.textContent = `Order #${result.order.id} received. The shop will contact you to confirm.`;
+    cart = [];
+    renderCart();
+    form.reset();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "SUBMIT ORDER";
+  }
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+renderCart();
+loadProducts();
+</script>
+</body>
+</html>

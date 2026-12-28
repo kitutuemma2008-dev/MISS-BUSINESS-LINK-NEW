@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>MISS BUSINESS LINK | Admin</title>
+<style>
+:root{--gold:#d6ad55;--bg:#090909;--panel:#151515;--muted:#aaa;--line:#302719}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5f1e8;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:900;letter-spacing:1px;color:var(--gold)}
+.brand small{display:block;color:#aaa;font-size:10px;letter-spacing:3px;margin-top:5px}
+button,.btn{background:var(--gold);color:#17120a;border:0;border-radius:7px;padding:11px 15px;font-weight:bold}
+button.secondary{background:#292929;color:#eee;border:1px solid #444}
+main{max-width:1200px;margin:auto;padding:22px}
+.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:19px}
+.login{max-width:410px;margin:65px auto}
+h1,h2,h3{margin-top:0}
+h1{font-size:25px}
+h2{font-size:19px;color:var(--gold)}
+label{display:block;color:#bbb;font-size:13px;margin:13px 0 6px}
+input,select{width:100%;padding:12px;background:#090909;border:1px solid #49402f;color:white;border-radius:7px}
+.login button{width:100%;margin-top:18px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.error{color:#ff8b8b;margin-top:12px}
+.success{color:#8fe0a2;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
+.metric span{display:block;color:#aaa;font-size:12px}
+.metric strong{display:block;color:var(--gold);font-size:23px;margin-top:9px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tabs button{background:#222;color:#ddd;border:1px solid #45403a}
+.tabs button.active{background:var(--gold);color:#17120a}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #302a20;font-size:13px}
+th{color:var(--gold)}
+.status{padding:5px 8px;border-radius:20px;background:#302719;color:var(--gold)}
+.section{margin-top:18px}
+.notice{padding:12px;border:1px solid #554421;border-radius:8px;color:#d9c18b;font-size:13px;margin:12px 0}
+@media(max-width:700px){main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:14px}.metric strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MISS BUSINESS LINK<small>HARDWARE · ADMINISTRATION</small></div>
+  <button id="logout" class="secondary hidden">Log out</button>
+</header>
+
+<main>
+<section id="loginPanel" class="panel login">
+  <h1>Administrator Login</h1>
+  <p class="muted">Secure access to your business dashboard.</p>
+  <form id="loginForm">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" required maxlength="100">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+    <button type="submit">Sign in securely</button>
+  </form>
+  <p id="loginMessage" class="error" role="alert"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+  <h1>Business Dashboard</h1>
+  <p class="muted">Private administration · <span id="adminName"></span></p>
+  <div class="grid">
+    <div class="metric"><span>Active products</span><strong id="activeCount">—</strong></div>
+    <div class="metric"><span>Total stock units</span><strong id="stockUnits">—</strong></div>
+    <div class="metric"><span>Stock cost value</span><strong id="stockCost">—</strong></div>
+    <div class="metric"><span>Potential stock margin</span><strong id="stockMargin">—</strong></div>
+  </div>
+  <div class="notice">Buying prices are private. Products with a buying price of UGX 0 have not yet had their purchase cost entered, so cost and margin figures are incomplete until those values are updated.</div>
+  <div class="tabs">
+    <button class="active" data-tab="products">Products & Inventory</button>
+    <button data-tab="orders">Customer Orders</button>
+  </div>
+  <section id="productsSection" class="panel section">
+    <h2>Products & Inventory</h2>
+    <p class="muted">Buying price, selling price and stock are visible only in this admin area.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Product</th><th>Buying price</th><th>Selling price</th><th>Stock</th><th>Status</th></tr></thead>
+      <tbody id="productsBody"><tr><td colspan="5">Loading products…</td></tr></tbody>
+    </table></div>
+  </section>
+  <section id="ordersSection" class="panel section hidden">
+    <h2>Customer Orders</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody id="ordersBody"><tr><td colspan="6">Loading orders…</td></tr></tbody>
+    </table></div>
+  </section>
+  <p id="dashboardMessage" class="muted" aria-live="polite"></p>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = value => "UGX " + Number(value || 0).toLocaleString("en-US");
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+async function api(path, options = {}) {
+  const response = await fetch("/.netlify/functions/" + path, {
+    credentials:"same-origin",
+    cache:"no-store",
+    ...options,
+    headers:{"Content-Type":"application/json",...(options.headers || {})}
+  });
+  const data = await response.json().catch(() => ({}));
+
+  if (response.status === 401) {
+    const error = new Error("Admin session expired. Please log in again.");
+    error.status = 401;
+    throw error;
+  }
+
+  if (!response.ok) {
+    const error = new Error(data.error || "Request failed (" + response.status + ")");
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+function showDashboard(username) {
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  $("adminName").textContent = username || "Administrator";
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("loginMessage").textContent = "Signing in…";
+  try {
+    await api("admin-login", {
+      method:"POST",
+      body:JSON.stringify({
+        username:$("username").value.trim(),
+        password:$("password").value
+      })
+    });
+    $("password").value = "";
+    const verified = await checkSession(true);
+    if (!verified) {
+      $("loginMessage").textContent =
+        "Login could not be verified. Please check your credentials and try again.";
+    }
+  } catch (error) {
+    $("loginMessage").textContent = error.message;
+  }
+});
+
+async function checkSession(showError = false) {
+  try {
+    const session = await api("admin-check");
+    if (!session.authenticated) return false;
+    showDashboard(session.username);
+    await loadDashboard();
+    return true;
+  } catch {
+    $("loginPanel").classList.remove("hidden");
+    if (showError) {
+      $("loginMessage").textContent =
+        "Unable to verify your admin session. Please try again.";
+    }
+    return false;
+  }
+}
+
+$("logout").addEventListener("click", async () => {
+  try {
+    await api("admin-logout", {method:"POST",body:"{}"});
+  } catch {}
+  $("dashboard").classList.add("hidden");
+  $("logout").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  $("loginMessage").textContent = "You have been logged out.";
+});
+
+async function loadDashboard() {
+  $("dashboardMessage").textContent = "Loading business information…";
+  try {
+    const [productData, orderData] = await Promise.all([
+      api("admin-products"),
+      api("admin-orders")
+    ]);
+    const products = productData.products || [];
+    const orders = orderData.orders || [];
+    const active = products.filter(p => p.active);
+    const units = products.reduce((sum,p) => sum + Number(p.stock_quantity || 0),0);
+    const cost = products.reduce((sum,p) => sum + Number(p.buying_price_ugx || 0) * Number(p.stock_quantity || 0),0);
+    const margin = products.reduce((sum,p) => sum + (Number(p.price_ugx || 0)-Number(p.buying_price_ugx || 0))*Number(p.stock_quantity || 0),0);
+    $("activeCount").textContent = active.length;
+    $("stockUnits").textContent = units.toLocaleString();
+    $("stockCost").textContent = money(cost);
+    $("stockMargin").textContent = money(margin);
+    renderProducts(products);
+    renderOrders(orders);
+    $("dashboardMessage").textContent = "Dashboard updated.";
+  } catch(error) {
+    $("dashboardMessage").textContent = error.message + " — check your connection and admin session.";
+
+    if (error.status === 401) {
+      $("dashboard").classList.add("hidden");
+      $("loginPanel").classList.remove("hidden");
+      $("logout").classList.add("hidden");
+      $("loginMessage").textContent = error.message;
+    }
+  }
+}
+
+function renderProducts(products) {
+  $("productsBody").innerHTML = products.length ? products.map(p => `
+    <tr>
+      <td>${escapeHTML(p.name)}</td>
+      <td>${money(p.buying_price_ugx)}</td>
+      <td>${money(p.price_ugx)}</td>
+      <td>${Number(p.stock_quantity || 0).toLocaleString()}</td>
+      <td><span class="status">${p.active ? "Active" : "Inactive"}</span></td>
+    </tr>`).join("") : '<tr><td colspan="5">No products found.</td></tr>';
+}
+
+function renderOrders(orders) {
+  const statuses = ["pending","confirmed","processing","completed","cancelled"];
+  $("ordersBody").innerHTML = orders.length ? orders.map(o => `
+    <tr>
+      <td>#${escapeHTML(o.id)}</td>
+      <td>${escapeHTML(o.customer_name)}</td>
+      <td>${escapeHTML(o.phone)}</td>
+      <td>${money(o.total_ugx)}</td>
+      <td><span class="status">${escapeHTML(o.status)}</span></td>
+      <td>
+        <select aria-label="Status for order ${escapeHTML(o.id)}" data-order="${escapeHTML(o.id)}">
+          ${statuses.map(s => `<option value="${s}" ${s===o.status?"selected":""}>${s}</option>`).join("")}
+        </select>
+      </td>
+    </tr>`).join("") : '<tr><td colspan="6">No customer orders yet.</td></tr>';
+  $("ordersBody").querySelectorAll("select").forEach(select => {
+    select.addEventListener("change", async () => {
+      try {
+        await api("admin-orders", {
+          method:"PATCH",
+          body:JSON.stringify({id:select.dataset.order,status:select.value})
+        });
+        $("dashboardMessage").textContent = "Order status updated.";
+      } catch(error) {
+        $("dashboardMessage").textContent = error.message;
+        await loadDashboard();
+      }
+    });
+  });
+}
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active",b===button));
+    $("productsSection").classList.toggle("hidden",button.dataset.tab!=="products");
+    $("ordersSection").classList.toggle("hidden",button.dataset.tab!=="orders");
+  });
+});
+
+checkSession();
+</script>
+</body>
+</html>

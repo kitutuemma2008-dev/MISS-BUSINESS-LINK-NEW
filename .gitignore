@@ -1,0 +1,24 @@
+# Dependencies and local deployment files
+node_modules/
+.netlify/
+.neon/
+
+# Environment secrets
+.env*
+!.env.example
+.tmp-*.env
+
+# Database backups
+database/backups/
+*.dump
+
+# Crash dumps
+core
+core.*
+
+# Local backups
+*.before-*
+*.backup
+
+# Temporary validation files
+.*-check.js
