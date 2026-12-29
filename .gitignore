@@ -22,3 +22,7 @@ core.*
 
 # Temporary validation files
 .*-check.js
+
+# Local Netlify and Neon agent files
+.neon
+.agents/
