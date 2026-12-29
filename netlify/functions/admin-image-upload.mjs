@@ -115,10 +115,10 @@ export default async (request) => {
   }
 
   const required = [
-    "AWS_ACCESS_KEY_ID",
-    "AWS_SECRET_ACCESS_KEY",
+    "MBL_STORAGE_ACCESS_KEY_ID",
+    "MBL_STORAGE_SECRET_ACCESS_KEY",
     "AWS_ENDPOINT_URL_S3",
-    "AWS_REGION"
+    "MBL_STORAGE_REGION"
   ];
 
   if (required.some(key => !process.env[key])) {
@@ -147,11 +147,11 @@ export default async (request) => {
 
     const s3 = new S3Client({
       endpoint,
-      region: process.env.AWS_REGION,
+      region: process.env.MBL_STORAGE_REGION,
       forcePathStyle: true,
       credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+        accessKeyId: process.env.MBL_STORAGE_ACCESS_KEY_ID,
+        secretAccessKey: process.env.MBL_STORAGE_SECRET_ACCESS_KEY
       }
     });
 

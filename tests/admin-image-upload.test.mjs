@@ -6,10 +6,10 @@ import { createSession } from "../netlify/functions/_shared/auth.mjs";
 process.env.ADMIN_SESSION_SECRET =
   "local-only-test-secret-for-image-upload-123456789";
 
-process.env.AWS_ACCESS_KEY_ID = "";
-process.env.AWS_SECRET_ACCESS_KEY = "";
+process.env.MBL_STORAGE_ACCESS_KEY_ID = "";
+process.env.MBL_STORAGE_SECRET_ACCESS_KEY = "";
 process.env.AWS_ENDPOINT_URL_S3 = "";
-process.env.AWS_REGION = "";
+process.env.MBL_STORAGE_REGION = "";
 
 const token = createSession("test-admin");
 
@@ -110,10 +110,10 @@ test("refuses uploads when storage configuration is missing", async () => {
 });
 
 test("rejects insecure storage endpoints", async () => {
-  process.env.AWS_ACCESS_KEY_ID = "local-test-key";
-  process.env.AWS_SECRET_ACCESS_KEY = "local-test-secret";
+  process.env.MBL_STORAGE_ACCESS_KEY_ID = "local-test-key";
+  process.env.MBL_STORAGE_SECRET_ACCESS_KEY = "local-test-secret";
   process.env.AWS_ENDPOINT_URL_S3 = "http://storage.example.com";
-  process.env.AWS_REGION = "auto";
+  process.env.MBL_STORAGE_REGION = "auto";
 
   const response = await upload(makeRequest("POST", JSON.stringify({
     contentType: "image/jpeg",
