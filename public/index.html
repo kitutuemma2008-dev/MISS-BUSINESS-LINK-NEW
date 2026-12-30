@@ -175,15 +175,63 @@ footer p{font-size:12px;color:#999;line-height:1.8}
   .price{font-size:14px}
   main{padding:28px 13px 55px}
 }
+
+/* Staff point-of-sale panel */
+.pos-checkout{
+  border-top:1px solid var(--line);
+  margin-top:20px;
+  padding-top:16px
+}
+.pos-checkout h3{color:var(--gold);margin-bottom:8px}
+.pos-checkout input{
+  display:block;width:100%;margin:10px 0;padding:13px;
+  border:1px solid #514126;border-radius:8px;
+  background:#1b1b1b;color:white
+}
+.pos-checkout button{
+  width:100%;padding:13px;border:1px solid #97732f;
+  border-radius:8px;background:#332713;color:#f8dda0;
+  font-weight:bold;margin-top:8px
+}
+.pos-checkout button:disabled{opacity:.55}
+.pos-checkout .pos-message{font-size:12px;line-height:1.6;color:#f3d78e}
+.pos-checkout a{color:#f3d78e}
+#posPanel[hidden],#posStaffControls[hidden]{display:none}
+
+
+/* MISS BUSINESS LINK animated branding */
+.mbl-brand-logo{width:48px;height:48px;object-fit:contain;flex-shrink:0}
+.mbl-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at center,#142c52,#070b14 72%);color:white;text-align:center;padding:24px;animation:mblSplashOut .45s ease 1.7s forwards}
+.mbl-splash-content{width:min(340px,100%)}
+.mbl-splash img{width:112px;height:112px;object-fit:contain;animation:mblLogoPulse 1.1s ease-in-out infinite alternate}
+.mbl-splash h2{font-size:19px;letter-spacing:1px;margin:15px 0 7px}
+.mbl-splash p{font-size:12px;color:#f5ce75;margin:0 0 22px}
+.mbl-loading{height:6px;border-radius:20px;background:#26364e;overflow:hidden}
+.mbl-loading span{display:block;width:38%;height:100%;border-radius:20px;background:linear-gradient(90deg,#ffad19,#ffe27a);animation:mblLoading 1s ease-in-out infinite alternate}
+@keyframes mblLogoPulse{from{transform:scale(.94)}to{transform:scale(1.04)}}
+@keyframes mblLoading{from{transform:translateX(-5%)}to{transform:translateX(170%)}}
+@keyframes mblSplashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.mbl-splash,.mbl-splash img,.mbl-loading span{animation:none}.mbl-splash{display:none}}
+
 </style>
 </head>
 <body>
+
+<div class="mbl-splash" role="status" aria-label="Loading MISS BUSINESS LINK HARDWARE">
+ <div class="mbl-splash-content">
+  <img src="/assets/mbl-logo.svg" alt="">
+  <h2>MISS BUSINESS LINK HARDWARE</h2>
+  <p>Building Your Dreams Together</p>
+  <div class="mbl-loading"><span></span></div>
+ </div>
+</div>
+
 <div class="topbar">QUALITY HARDWARE • BUILDING MATERIALS • MBALE, UGANDA</div>
 
 <header>
   <nav class="nav">
     <a class="brand" href="#">
-      <div class="logo">MBL</div>
+      <img class="logo mbl-brand-logo" src="/assets/mbl-logo.svg" alt="MISS BUSINESS LINK HARDWARE logo">
       <div><strong>MISS BUSINESS LINK</strong><small>HARDWARE & BUILDING MATERIALS</small></div>
     </a>
     <div class="navlinks">
@@ -256,6 +304,26 @@ footer p{font-size:12px;color:#999;line-height:1.8}
     <p class="notice">Your order will be sent to the shop for confirmation. Submitting an order does not mean payment has been made.</p>
     <p id="orderMessage" class="notice" role="status"></p>
   </div>
+
+  <section class="pos-checkout" id="posPanel">
+    <h3>WALK-IN SALE – PAY & PRINT</h3>
+    <p class="notice">For shop staff only. A sale is recorded and stock is updated after successful confirmation.</p>
+    <p id="posAuthMessage" class="pos-message" role="status">Checking staff access…</p>
+    <div id="posStaffControls" hidden>
+      <label for="posCustomerName" class="notice">Customer name</label>
+      <input id="posCustomerName" value="Walk-in Customer" maxlength="200" autocomplete="name">
+      <label for="posCustomerPhone" class="notice">Customer phone (optional)</label>
+      <input id="posCustomerPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="Phone number">
+      <button type="button" id="posSaleBtn">COMPLETE SALE & PRINT RECEIPT</button>
+      <div class="pos-checkout">
+        <h3>REPRINT SAVED RECEIPT</h3>
+        <label for="posReceiptId" class="notice">Receipt number</label>
+        <input id="posReceiptId" inputmode="numeric" placeholder="Enter receipt number">
+        <button type="button" id="posReprintBtn">FIND & PRINT RECEIPT</button>
+      </div>
+    </div>
+    <p id="posMessage" class="pos-message" role="status"></p>
+  </section>
 </aside>
 
 <a class="whatsapp-float" href="https://wa.me/256772642116" target="_blank" rel="noopener">WhatsApp</a>
@@ -365,6 +433,7 @@ async function loadProducts() {
 }
 
 function addToCart(id) {
+  if (posPendingSale) { setPosMessage("Retry or resolve the pending sale before changing the cart."); return; }
   const product = products.find(p => Number(p.id)===id);
   if (!product) return;
   const existing = cart.find(item => item.id===id);
@@ -375,6 +444,7 @@ function addToCart(id) {
 }
 
 function changeQty(id, amount) {
+  if (posPendingSale) { setPosMessage("Retry or resolve the pending sale before changing the cart."); return; }
   const item = cart.find(x => x.id===id);
   if (!item) return;
   item.quantity += amount;
@@ -446,6 +516,11 @@ document.getElementById("search").addEventListener("input", renderProducts);
 
 document.getElementById("orderForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if (posPendingSale) {
+    document.getElementById("orderMessage").textContent =
+      "A walk-in sale is awaiting confirmation. Resolve it before submitting an online order.";
+    return;
+  }
   const message = document.getElementById("orderMessage");
   const button = e.currentTarget.querySelector("button");
   if (!cart.length) {
@@ -481,6 +556,267 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
     button.textContent = "SUBMIT ORDER";
   }
 });
+
+
+// Staff point-of-sale: authenticated walk-in sales and saved receipts.
+let posPendingSale = null;
+
+const posMessage = document.getElementById("posMessage");
+const posAuthMessage = document.getElementById("posAuthMessage");
+const posStaffControls = document.getElementById("posStaffControls");
+const posSaleButton = document.getElementById("posSaleBtn");
+const posReprintButton = document.getElementById("posReprintBtn");
+
+function setPosMessage(message) {
+  posMessage.textContent = message;
+}
+
+async function checkPosStaffAccess() {
+  try {
+    const response = await fetch("/.netlify/functions/admin-check", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Staff login required.");
+    const result = await response.json();
+    if (!result.authenticated) throw new Error("Staff login required.");
+
+    posStaffControls.hidden = false;
+    posAuthMessage.textContent =
+      "Staff access verified. Walk-in sales are ready.";
+  } catch {
+    posStaffControls.hidden = true;
+    posAuthMessage.textContent =
+      "Staff login required. Open the admin page, sign in, then return here.";
+    const link = document.createElement("a");
+    link.href = "/admin.html";
+    link.textContent = " Open staff login";
+    posAuthMessage.appendChild(link);
+  }
+}
+
+function receiptDocument(sale) {
+  const date = new Date(sale.created_at);
+  const dateText = Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" });
+
+  const items = Array.isArray(sale.items) ? sale.items : [];
+  const rows = items.map(item => `
+    <tr>
+      <td colspan="2" class="name">${escapeHTML(item.name || "Product")}</td>
+    </tr>
+    <tr>
+      <td>${Number(item.quantity)} x ${money(item.unit_price_ugx)}</td>
+      <td class="right">${money(item.subtotal_ugx)}</td>
+    </tr>
+  `).join("");
+
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt #${escapeHTML(sale.id)}</title>
+<style>
+  @page{size:80mm auto;margin:3mm}
+  *{box-sizing:border-box}
+  body{width:74mm;margin:0 auto;padding:2mm 0;color:#000;
+       font:12px/1.45 monospace}
+  h2{text-align:center;font-size:17px;margin:3px 0}
+  p{text-align:center;margin:2px 0}
+  .line{border-top:1px dashed #000;margin:8px 0}
+  table{width:100%;border-collapse:collapse}
+  td{padding:2px 0;vertical-align:top}
+  .name{font-weight:bold;padding-top:5px}
+  .right{text-align:right;white-space:nowrap}
+  .total{font-weight:bold;font-size:15px}
+  .footer{text-align:center;margin-top:12px}
+  @media print{body{width:74mm}}
+</style>
+</head>
+<body>
+  <h2>MISS BUSINESS LINK</h2>
+  <p>HARDWARE & BUILDING MATERIALS</p>
+  <p>Mbale Lorry Park, Mbale, Uganda</p>
+  <p>Tel: +256772642116</p>
+  <div class="line"></div>
+  <p>WALK-IN SALE RECEIPT</p>
+  <p>Receipt No: ${escapeHTML(sale.id)}</p>
+  <p>${escapeHTML(dateText)}</p>
+  <div class="line"></div>
+  <p style="text-align:left">Customer: ${escapeHTML(sale.customer_name || "Walk-in Customer")}</p>
+  <p style="text-align:left">Phone: ${escapeHTML(sale.phone || "—")}</p>
+  <div class="line"></div>
+  <table>${rows}</table>
+  <div class="line"></div>
+  <table><tr class="total">
+    <td>TOTAL</td><td class="right">${money(sale.total_ugx)}</td>
+  </tr></table>
+  <div class="line"></div>
+  <p class="footer">Thank you for shopping with us!</p>
+  <p class="footer">Building Your Dreams Together</p>
+</body>
+</html>`;
+}
+
+function printSavedSale(sale, popup) {
+  if (!popup || popup.closed) return false;
+  popup.onload = () => {
+    popup.focus();
+    popup.print();
+  };
+  popup.document.open();
+  popup.document.write(receiptDocument(sale));
+  popup.document.close();
+  popup.focus();
+  return true;
+}
+
+async function fetchSavedReceipt(id) {
+  const response = await fetch(
+    `/.netlify/functions/pos-receipt?id=${encodeURIComponent(id)}`,
+    { credentials: "same-origin", cache: "no-store" }
+  );
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.success || !result.sale) {
+    throw new Error(result.error || "Could not retrieve that saved receipt.");
+  }
+  return result.sale;
+}
+
+posSaleButton.addEventListener("click", async () => {
+  if (!cart.length && !posPendingSale) {
+    setPosMessage("Add products to the cart before completing a sale.");
+    return;
+  }
+
+  // Open synchronously from the click to avoid popup blockers.
+  const popup = window.open("", "_blank", "width=420,height=700");
+
+  if (posPendingSale && !posPendingSale.payload) {
+    setPosMessage("Pending sale details are unavailable. Do not start another sale.");
+    if (popup) popup.close();
+    return;
+  }
+
+  if (!posPendingSale) {
+    const customerName = document.getElementById("posCustomerName").value.trim();
+    const phone = document.getElementById("posCustomerPhone").value.trim();
+
+    if (customerName.length < 2 || customerName.length > 200) {
+      setPosMessage("Enter a customer name between 2 and 200 characters.");
+      if (popup) popup.close();
+      return;
+    }
+    if (phone.length > 30) {
+      setPosMessage("Customer phone number is too long.");
+      if (popup) popup.close();
+      return;
+    }
+
+    if (!window.crypto || !crypto.randomUUID) {
+      setPosMessage("This browser cannot create a secure sale reference. Update your browser.");
+      if (popup) popup.close();
+      return;
+    }
+
+    posPendingSale = {
+      payload: {
+        idempotency_key: crypto.randomUUID(),
+        customer_name: customerName,
+        phone,
+        items: cart.map(item => ({
+          product_id: item.id,
+          quantity: item.quantity
+        }))
+      }
+    };
+  }
+
+  posSaleButton.disabled = true;
+  posReprintButton.disabled = true;
+  posSaleButton.textContent = "PROCESSING SALE...";
+  setPosMessage("Submitting sale securely. Please do not change the cart.");
+
+  try {
+    const response = await fetch("/.netlify/functions/pos-sale", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(posPendingSale.payload)
+    });
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || !result.success || !result.sale) {
+      if (response.status >= 400 && response.status < 500 && response.status !== 409) {
+        posPendingSale = null;
+      } else if (response.status === 409) {
+        posPendingSale = null;
+      }
+      throw new Error(result.error || "Sale could not be confirmed. Retry carefully.");
+    }
+
+    const sale = result.sale;
+    posPendingSale = null;
+    cart = [];
+    renderCart();
+    document.getElementById("posCustomerName").value = "Walk-in Customer";
+    document.getElementById("posCustomerPhone").value = "";
+    document.getElementById("posReceiptId").value = String(sale.id);
+
+    if (popup && !popup.closed) {
+      printSavedSale(sale, popup);
+      setPosMessage(`Sale #${sale.id} saved. Choose your 80mm printer in the print dialog.`);
+    } else {
+      setPosMessage(
+        `Sale #${sale.id} saved successfully. The print window was blocked; use Reprint Saved Receipt below.`
+      );
+    }
+  } catch (error) {
+    if (popup && !popup.closed) popup.close();
+    setPosMessage(
+      `${error.message} ${posPendingSale ? "The original sale is retained; retry using the same button." : ""}`
+    );
+  } finally {
+    posSaleButton.disabled = false;
+    posReprintButton.disabled = false;
+    posSaleButton.textContent = posPendingSale
+      ? "RETRY SAME SALE"
+      : "COMPLETE SALE & PRINT RECEIPT";
+  }
+});
+
+posReprintButton.addEventListener("click", async () => {
+  const id = document.getElementById("posReceiptId").value.trim();
+  if (!/^[1-9][0-9]{0,18}$/.test(id)) {
+    setPosMessage("Enter a valid saved receipt number.");
+    return;
+  }
+
+  const popup = window.open("", "_blank", "width=420,height=700");
+  posReprintButton.disabled = true;
+  setPosMessage("Retrieving saved receipt...");
+
+  try {
+    const sale = await fetchSavedReceipt(id);
+    if (!popup || popup.closed) {
+      setPosMessage(`Receipt #${id} found, but the print window was blocked. Allow popups and try again.`);
+      return;
+    }
+    printSavedSale(sale, popup);
+    setPosMessage(`Receipt #${id} retrieved. Choose your 80mm printer in the print dialog.`);
+  } catch (error) {
+    if (popup && !popup.closed) popup.close();
+    setPosMessage(error.message);
+  } finally {
+    posReprintButton.disabled = false;
+  }
+});
+
+checkPosStaffAccess();
 
 document.getElementById("year").textContent = new Date().getFullYear();
 renderCart();

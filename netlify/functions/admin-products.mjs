@@ -267,14 +267,6 @@ export default async (request) => {
       return respond(400, { error: "Invalid product details" });
     }
 
-    const endpoint = getStorageEndpoint();
-
-    if (!validImageUrl(imageUrl, endpoint)) {
-      return respond(400, {
-        error: "Image must be uploaded to the approved product storage"
-      });
-    }
-
     let editId = null;
 
     if (method === "PUT") {
@@ -305,6 +297,14 @@ export default async (request) => {
     if (duplicate.length) {
       return respond(409, {
         error: `This product already exists: ${duplicate[0].name}. Edit the existing product instead.`
+      });
+    }
+
+    const endpoint = getStorageEndpoint();
+
+    if (!validImageUrl(imageUrl, endpoint)) {
+      return respond(400, {
+        error: "Image must be uploaded to the approved product storage"
       });
     }
 

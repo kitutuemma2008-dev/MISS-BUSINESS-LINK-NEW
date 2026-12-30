@@ -121,9 +121,12 @@ export default async (request) => {
     "MBL_STORAGE_REGION"
   ];
 
-  if (required.some(key => !process.env[key])) {
+  const missing = required.filter(key => !process.env[key]?.trim());
+
+  if (missing.length) {
     return respond(503, {
-      error: "Image storage is not configured"
+      error: "Image storage is not configured",
+      missing
     });
   }
 

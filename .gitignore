@@ -26,3 +26,7 @@ core.*
 # Local Netlify and Neon agent files
 .neon
 .agents/
+
+# Temporary local preview runtime files
+.tmp-*.log
+.tmp-*.pid
