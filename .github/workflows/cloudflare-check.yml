@@ -1,0 +1,37 @@
+name: Cloudflare Compatibility Check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Prepare public assets
+        run: node scripts/prepare-cloudflare-assets.mjs
+
+      - name: Check Cloudflare Worker build
+        run: npx --yes wrangler@4.177.0 deploy --dry-run --outdir .tmp-cloudflare-bundle

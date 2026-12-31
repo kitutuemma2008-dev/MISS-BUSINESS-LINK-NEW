@@ -30,3 +30,7 @@ core.*
 # Temporary local preview runtime files
 .tmp-*.log
 .tmp-*.pid
+
+# Generated Cloudflare files
+.cloudflare-public/
+.tmp-cloudflare-bundle/
