@@ -35,3 +35,6 @@ jobs:
 
       - name: Check Cloudflare Worker build
         run: npx --yes wrangler@4.177.0 deploy --dry-run --outdir .tmp-cloudflare-bundle
+
+      - name: Test Cloudflare local runtime
+        run: bash scripts/cloudflare-smoke.sh
