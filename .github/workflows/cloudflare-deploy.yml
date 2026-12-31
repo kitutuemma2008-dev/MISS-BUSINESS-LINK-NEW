@@ -1,0 +1,100 @@
+name: Cloudflare Production Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deployment:
+        description: "Confirm deployment of miss-business-link-new"
+        required: true
+        type: choice
+        options:
+          - deploy
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master' && github.event.inputs.confirm_deployment == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Prepare public assets
+        run: node scripts/prepare-cloudflare-assets.mjs
+
+      - name: Verify Cloudflare deployment bundle
+        run: npx --yes wrangler@4.177.0 deploy --dry-run --outdir .tmp-cloudflare-bundle
+
+      - name: Verify Cloudflare runtime
+        run: bash scripts/cloudflare-smoke.sh
+
+      - name: Validate secrets and prepare temporary secret file
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ADMIN_SESSION_SECRET: ${{ secrets.ADMIN_SESSION_SECRET }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+          MBL_STORAGE_ACCESS_KEY_ID: ${{ secrets.MBL_STORAGE_ACCESS_KEY_ID }}
+          MBL_STORAGE_SECRET_ACCESS_KEY: ${{ secrets.MBL_STORAGE_SECRET_ACCESS_KEY }}
+          MBL_STORAGE_REGION: ${{ secrets.MBL_STORAGE_REGION }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const names = [
+            "DATABASE_URL",
+            "ADMIN_SESSION_SECRET",
+            "AWS_ENDPOINT_URL_S3",
+            "MBL_STORAGE_ACCESS_KEY_ID",
+            "MBL_STORAGE_SECRET_ACCESS_KEY",
+            "MBL_STORAGE_REGION"
+          ];
+
+          const secrets = {};
+          for (const name of names) {
+            const value = process.env[name];
+            if (!value || !value.trim()) {
+              throw new Error(`Required GitHub secret is missing: ${name}`);
+            }
+            secrets[name] = value;
+          }
+
+          if (Buffer.byteLength(secrets.ADMIN_SESSION_SECRET) < 32) {
+            throw new Error("ADMIN_SESSION_SECRET is too short.");
+          }
+
+          fs.writeFileSync(
+            ".tmp-cloudflare-secrets.json",
+            JSON.stringify(secrets),
+            { mode: 0o600, flag: "w" }
+          );
+
+          console.log(`Validated ${names.length} required application secrets. Values were not printed.`);
+          NODE
+
+      - name: Deploy Cloudflare Worker and application secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4.177.0 deploy \
+            --secrets-file .tmp-cloudflare-secrets.json
+
+      - name: Remove temporary secrets file
+        if: always()
+        run: rm -f .tmp-cloudflare-secrets.json

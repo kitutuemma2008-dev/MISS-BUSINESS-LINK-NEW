@@ -34,3 +34,9 @@ core.*
 # Generated Cloudflare files
 .cloudflare-public/
 .tmp-cloudflare-bundle/
+
+# Cloudflare local secrets
+.dev.vars*
+
+# Temporary deployment secrets
+.tmp-cloudflare-secrets.json
